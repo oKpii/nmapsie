@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Nmapsie.Cli/Nmapsie.Cli.csproj" />
+    <Project Path="src/Nmapsie.Core/Nmapsie.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="src/Nmapsie.Tests/Nmapsie.Tests.csproj" />
+  </Folder>
+</Solution>
