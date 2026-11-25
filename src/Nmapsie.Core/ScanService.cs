@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Nmapsie.Core.Execution;
 using Nmapsie.Core.Models;
+using Nmapsie.Core.Parsing;
 
 namespace Nmapsie.Core;
 
@@ -15,8 +16,9 @@ public class ScanService : IScanService
                 NmapRunner runner = new  NmapRunner();
                 NmapReturn result = await runner.RunAsync(arguments, ct);
                 string xml = result.Output;
-                
-                ScanResult sr = new ScanResult();
+
+                ScanResult sr = NmapXmlParser.Parse(xml);
+                sr.Afficher();
                 return sr;
                 
             default:

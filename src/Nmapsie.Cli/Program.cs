@@ -1,15 +1,14 @@
-﻿using Nmapsie.Core.Execution;
+﻿using Nmapsie.Core;
+using Nmapsie.Core.Execution;
+using Nmapsie.Core.Models;
 
-var runner = new NmapRunner();
+var service = new ScanService();
 string ip = "172.19.0.3";
 string[] arguments = { "-F", "-T4", ip, "-oX", "-" };
 
 using var cts = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
 
-var result = await runner.RunAsync(arguments, cts.Token);
 
-Console.WriteLine($"Code de retour : {result.exitCode}");
-Console.WriteLine(result.Output);
-if (!string.IsNullOrWhiteSpace(result.Error))
-    Console.Error.WriteLine(result.Error);
+ScanResult sr = await service.ScanAsync(ip,"fast", cts.Token);
+Console.WriteLine("qqqqqqqqq");
