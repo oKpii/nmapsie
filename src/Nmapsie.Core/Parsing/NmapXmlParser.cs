@@ -1,6 +1,136 @@
+using Nmapsie.Core.Models;
+using System.Xml.Linq;
+
 namespace Nmapsie.Core.Parsing;
 
 public class NmapXmlParser
 {
-    
+    static void Main() // public scanresult parse(stringxml)
+    {
+        XDocument? doc = null;
+        // 1. Chargement du document xml dans un lecteur XML + vérif de son chargement
+        // Loading the XML document in a XML Reader + check
+        try
+        {
+            doc = XDocument.Load("XMLFile1.xml");
+            Console.WriteLine("Fichier XML chargé !");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Fichier XML non chargé !");
+        }
+
+        // 2. On verifie la structure du fichier host pour ne pas planter dès le départ
+        var host = doc.Root?.Element("host");
+        if (host == null)
+        {
+            Console.WriteLine("Aucune balise <host> trouvée.");
+            return;
+        }
+
+        // 3.1 recherche dans la structure xml les differents éléments qui nous intéressent
+        string etat = host
+            .Element("status")?
+            .Attribute("state")?.Value ?? "inconnu";
+
+        string raisonEtat = host
+            .Element("status")?
+            .Attribute("reason")?.Value ?? "inconnu";
+
+        string hostname = host
+            .Element("hostnames")?
+            .Element("hostname")?
+            .Attribute("name")?.Value ?? "non trouvé";
+
+        // 3.2 Valeurs par défaut avant la boucle
+        string adresseIp = "non trouvée";
+        string adresseMac = "non trouvée";
+
+        // 3.3 On récupère toutes les balises <address> de l'hôte
+        var addresses = host.Elements("address");
+
+        // 3.4 On parcourt les balises <address> pour trouver et ranger l'IPv4 et la MAC
+        if (addresses != null)
+        {
+            foreach (var addrElement in addresses)
+            {
+                var attrType = addrElement.Attribute("addrtype");
+                var attrAddr = addrElement.Attribute("addr");
+
+                if (attrType != null && attrAddr != null)
+                {
+                    if (attrType.Value == "ipv4")
+                    {
+                        adresseIp = attrAddr.Value;
+                    }
+                    else if (attrType.Value == "mac")
+                    {
+                        adresseMac = attrAddr.Value;
+                    }
+                }
+            }
+        }
+
+        // 4. On attribue les variables à l'object /!\ machine /!\
+        Host machine = new Host();
+        machine.StateBi = etat;
+        machine.StateReason = raisonEtat;
+        machine.AdresseIP = adresseIp;
+        machine.AdresseMAC = adresseMac;
+        machine.Hostname = hostname;
+
+        // 5. On affiche les infos pertinantes pour s'assurer que les variables sont remplies comme il faut
+        machine.AfficherInfos();
+
+
+        // On récupère la balise <ports> à l'intérieur de <host>
+        var ports = host
+                    .Element("ports")?
+                    .Elements("port") ?? Enumerable.Empty<XElement>();
+
+        // On prépare une liste pour stocker tous les ports ouverts trouvés
+        List<Port> portsOuverts = new List<Port>();
+
+        // On parcourt chaque balise <port>
+        foreach (var port in ports)
+        {
+            // 1. On vérifie l'état du port (<state state="open" .../>)
+            string etatPort = port
+                .Element("state")?
+                .Attribute("state")?.Value ?? "";
+
+            // 2. On récupère les infos sur la balise <port>
+            string portId = port
+                .Attribute("portid")?.Value ?? "inconnu";
+            string protocole = port
+                .Attribute("protocol")?.Value ?? "inconnu";
+
+            // 3. On récupère les infos sur la sous-balise <service>
+            string serviceName = port
+                .Element("service")?
+                .Attribute("name")?.Value ?? "inconnu";
+
+            string osType = port
+                .Element("service")?
+                .Attribute("ostype")?.Value ?? "non précisé";
+
+            // 4. On remplit un objet Port
+            Port portActuel = new Port();
+            portActuel.PortID = portId;
+            portActuel.Protocole = protocole;
+            portActuel.ServiceName = serviceName;
+            portActuel.ServiceOSType = osType;
+            portActuel.Ouvert = etatPort;
+
+            // 5. On l'ajoute à la liste et on l'affiche
+            portsOuverts.Add(portActuel);
+            portActuel.AfficherInfos();
+        }
+
+
+
+        // Test sur les différentes écritures pour comprendre comment faire appels aux infos de mon XML
+        var hostHint = doc.Root.Element("hosthint");
+
+    }
 }
