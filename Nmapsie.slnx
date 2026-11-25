@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Nmapsie.App/Nmapsie.App.csproj" />
     <Project Path="src/Nmapsie.Cli/Nmapsie.Cli.csproj" />
     <Project Path="src/Nmapsie.Core/Nmapsie.Core.csproj" />
   </Folder>
