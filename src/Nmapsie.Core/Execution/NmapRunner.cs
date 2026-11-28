@@ -44,6 +44,7 @@ public class NmapRunner
         process.StartInfo.CreateNoWindow = true;
         process.StartInfo.RedirectStandardOutput = true;
         process.StartInfo.RedirectStandardError = true;
-        process.StartInfo.FileName = "nmap";
+        string nmap = OperatingSystem.IsWindows() ? "nmap.exe" : "nmap";
+        process.StartInfo.FileName = nmap;
     }
 }
