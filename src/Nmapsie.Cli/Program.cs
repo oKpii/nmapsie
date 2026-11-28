@@ -10,5 +10,5 @@ using var cts = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
 
 
-ScanResult sr = await service.ScanAsync(ip,"fast", cts.Token);
+ScanResult sr = await service.ScanAsync(ip,"fastTest", cts.Token);
 Console.WriteLine("qqqqqqqqq");
