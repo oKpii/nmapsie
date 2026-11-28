@@ -6,9 +6,4 @@ public partial class MainForm : Form
     {
         InitializeComponent();
     }
-
-    private void nmapView_Load(object sender, EventArgs e)
-    {
-        throw new System.NotImplementedException();
-    }
 }

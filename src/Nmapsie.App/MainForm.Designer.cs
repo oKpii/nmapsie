@@ -46,7 +46,7 @@ partial class MainForm
         nmapView.Name = "nmapView";
         nmapView.Size = new Size(1257, 933);
         nmapView.TabIndex = 0;
-        nmapView.Load += nmapView_Load;
+        //nmapView.Load += nmapView_Load;
         // 
         // MainForm
         // 
