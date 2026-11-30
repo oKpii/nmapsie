@@ -127,7 +127,7 @@ public class NmapXmlParser
             Port portActuel = new Port();
             portActuel.PortID = portId;
             portActuel.Protocole = protocole;
-            portActuel.ServiceName = serviceName;
+            //portActuel.ServiceName = serviceName;
             //portActuel.ServiceOSType = serviceOSType;
             portActuel.Ouvert = etatPort;
 
