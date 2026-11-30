@@ -83,6 +83,7 @@ public class NmapXmlParser
         machine.AfficherInfos();
 
 
+        // 6. On attribue les variables à l'object /!\ Port /!\
         // On récupère la balise <ports> à l'intérieur de <host>
         var ports = host
                     .Element("ports")?
@@ -94,43 +95,59 @@ public class NmapXmlParser
         // On parcourt chaque balise <port>
         foreach (var port in ports)
         {
-            // 1. On vérifie l'état du port (<state state="open" .../>)
+            // 6.1 On vérifie l'état du port (<state state="open" .../>)
             string etatPort = port
                 .Element("state")?
                 .Attribute("state")?.Value ?? "";
 
-            // 2. On récupère les infos sur la balise <port>
+            // 6.2 On récupère les infos sur la balise <port>
             string portId = port
                 .Attribute("portid")?.Value ?? "inconnu";
             string protocole = port
                 .Attribute("protocol")?.Value ?? "inconnu";
+            //string osType = port
+            //    .Element("service")?
+            //  .Attribute("ostype")?.Value ?? "non précisé";
 
-            // 3. On récupère les infos sur la sous-balise <service>
+            // 6.3. On récupère les infos sur la sous-balise <service>
             string serviceName = port
                 .Element("service")?
                 .Attribute("name")?.Value ?? "inconnu";
-
-            string osType = port
+            string serviceProduit = port
                 .Element("service")?
-                .Attribute("ostype")?.Value ?? "non précisé";
+                .Attribute("product")?.Value ?? "inconnu";
+            string serviceVersion = port
+                .Element("service")?
+                .Attribute("version")?.Value ?? "inconnu";
+            string serviceOSType = port
+                .Element("service")?
+                .Attribute("ostype")?.Value ?? "inconnu";
 
             // 4. On remplit un objet Port
             Port portActuel = new Port();
             portActuel.PortID = portId;
             portActuel.Protocole = protocole;
-            portActuel.ServiceName = serviceName;
-            portActuel.ServiceOSType = osType;
+            //portActuel.ServiceName = serviceName;
+            //portActuel.ServiceOSType = serviceOSType;
             portActuel.Ouvert = etatPort;
+
+            // 
+
+            portActuel.Infoservice.ServiceName = serviceName;
+            portActuel.Infoservice.ServiceProduct = serviceProduit;
+            portActuel.Infoservice.ServiceVersion = serviceVersion;
+            portActuel.Infoservice.ServiceOSType = serviceOSType;
 
             // 5. On l'ajoute à la liste et on l'affiche
             portsOuverts.Add(portActuel);
             portActuel.AfficherInfos();
+            portActuel.Infoservice.AfficherInfos();
         }
 
 
 
         // Test sur les différentes écritures pour comprendre comment faire appels aux infos de mon XML
-        var hostHint = doc.Root.Element("hosthint");
+        //var hostHint = doc.Root.Element("hosthint");
 
         ScanResult sc = new ScanResult();
         sc.lstPorts = portsOuverts;
