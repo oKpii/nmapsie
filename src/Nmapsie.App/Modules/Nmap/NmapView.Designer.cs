@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Nmapsie.Core.Models;
 
 namespace Nmapsie.App.Modules.Nmap;
 
@@ -22,11 +23,6 @@ partial class NmapView
 
         base.Dispose(disposing);
     }
-    private static readonly string[] Profiles =
-    [
-        new("Fast"),
-        new("Custom")
-    ];
 
     private TableLayoutPanel bar;
     private Label lblTarget;
@@ -149,9 +145,9 @@ partial class NmapView
         profile.Location = new System.Drawing.Point(445, 3);
         profile.Name = "profile";
         profile.Size = new System.Drawing.Size(260, 28);
-        profile.Items.AddRange(Profiles);
+        profile.DataSource = Enum.GetValues<ScanType>();
         profile.TabIndex = 3;
-        profile.SelectedIndex = 0;
+        //profile.SelectedIndex = 0;
         // 
         // run
         // 
@@ -172,6 +168,7 @@ partial class NmapView
         stop.Size = new System.Drawing.Size(75, 30);
         stop.TabIndex = 5;
         stop.Text = "Arrêter";
+        stop.Click += stop_Click;
         // 
         // lblOptions
         // 
@@ -209,6 +206,7 @@ partial class NmapView
         clear.Size = new System.Drawing.Size(75, 30);
         clear.TabIndex = 9;
         clear.Text = "Effacer";
+        clear.Click += clear_Click;
         // 
         // lblTarget
         // 
@@ -244,7 +242,7 @@ partial class NmapView
         results.AllowUserToAddRows = false;
         results.AllowUserToDeleteRows = false;
         results.ColumnHeadersHeight = 29;
-        results.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { colAddress, colHostname, colStatus, colPort, colProtocol, colPortState, colService, colVersion });
+        //results.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { colAddress, colHostname, colStatus, colPort, colProtocol, colPortState, colService, colVersion });
         results.Dock = System.Windows.Forms.DockStyle.Fill;
         results.Location = new System.Drawing.Point(0, 0);
         results.Name = "results";
@@ -255,7 +253,7 @@ partial class NmapView
         // 
         // colAddress
         // 
-        colAddress.HeaderText = "Address";
+        /*colAddress.HeaderText = "Address";
         colAddress.MinimumWidth = 6;
         colAddress.Name = "colAddress";
         colAddress.ReadOnly = true;
@@ -315,7 +313,7 @@ partial class NmapView
         colVersion.MinimumWidth = 6;
         colVersion.Name = "colVersion";
         colVersion.ReadOnly = true;
-        colVersion.Width = 125;
+        colVersion.Width = 125;*/
         // 
         // tabRaw
         // 
