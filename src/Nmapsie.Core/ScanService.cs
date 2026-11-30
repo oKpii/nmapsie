@@ -51,9 +51,10 @@ public class ScanService : IScanService
 
         var runner = new NmapRunner();
         NmapReturn result = await runner.RunAsync(arguments, ct);
+        ScanResult sr = parse(result.Output);
+        sr.xml = result.Output;
+        return sr;
 
-        return parse(result.Output);
-        
     }
     public static ScanResult CreateScanResult()
     {

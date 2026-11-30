@@ -25,7 +25,7 @@ public class NmapVersionParser
             hostObj.AdresseMAC =
                 host.Elements("address")?.FirstOrDefault(a => (string?)a.Attribute("addrtype") == "mac")
                     ?.Attribute("addr")?.Value ?? "inconnu";
-            foreach (var port in host.Elements("port"))
+            foreach (var port in host.Element("ports")?.Elements("port") ?? Enumerable.Empty<XElement>())
             {
                 Port portObj = new Port();
                 portObj.PortID = port.Attribute("portid")?.Value ?? "inconnu";

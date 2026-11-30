@@ -2,7 +2,8 @@ namespace Nmapsie.Core.Models;
 
 public class ScanResult
 {
-    public List<Host> lstHosts;
+    public List<Host> lstHosts = new List<Host>();
+    public string xml;
     
     
     public void Afficher()
