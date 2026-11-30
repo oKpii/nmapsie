@@ -147,7 +147,7 @@ public class NmapXmlParser
 
 
         // Test sur les différentes écritures pour comprendre comment faire appels aux infos de mon XML
-        var hostHint = doc.Root.Element("hosthint");
+        //var hostHint = doc.Root.Element("hosthint");
 
     }
 }
