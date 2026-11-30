@@ -1,3 +1,6 @@
+using System.Net;
+using System.Xml.Linq;
+using System.Xml.Serialization;
 using Nmapsie.Core;
 using Nmapsie.Core.Models;
 
@@ -16,22 +19,60 @@ public partial class NmapView : UserControl
     //    throw new System.NotImplementedException();
     //}
     
+    private CancellationTokenSource? _cts;
     
-    private async void run_Click(object sender, EventArgs e)
+    private async void run_Scan()
     {
-        run.Enabled = false;
         try
         {
             ScanService service = new ScanService();
             ScanResult sr;
-            sr = await service.ScanAsync(target.Text, (profile.Text).ToLower());
-            results.DataSource = sr.lstPorts;
+            sr = await service.ScanAsync(target.Text, (ScanType)profile.SelectedValue,_cts.Token);
+            results.DataSource = sr.lstHosts;
         }
-        catch
+        catch (OperationCanceledException)
         {
-            MessageBox.Show("Something went wrong");
+            MessageBox.Show("Operation cancelled.");
         }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Data.ToString(), "Error");
+        }
+        finally
+        {
+            _cts.Dispose();
+            _cts = null;
+        }
+
+        statusLabel.Text = "Ready !";
+        stop.Enabled = false;
         run.Enabled = true;
-        
+    }
+    
+    private void run_Click(object sender, EventArgs e)
+    {
+        if (!IPAddress.TryParse(target.Text, out IPAddress? ipAddr) ||
+            ipAddr.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork)
+        {
+            MessageBox.Show("Invalid IPv4 Address.");
+        }
+        else
+        {
+            run_Scan();
+        }
+    }
+
+    private void stop_Click(object sender, EventArgs e)
+    {
+        statusLabel.Text = "Cancelling...";
+        _cts?.Cancel();
+    }
+
+    private void clear_Click(object sender, EventArgs e)
+    {
+        raw.Text = "";
+        results.DataSource = null;
+        target.Text = "";
+        options.Text = "";
     }
 }
