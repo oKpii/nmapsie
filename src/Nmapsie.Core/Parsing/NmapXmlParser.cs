@@ -5,14 +5,14 @@ namespace Nmapsie.Core.Parsing;
 
 public class NmapXmlParser
 {
-    static void Main() // public scanresult parse(stringxml)
+    public static ScanResult Parse(string xml)
     {
         XDocument? doc = null;
         // 1. Chargement du document xml dans un lecteur XML + vérif de son chargement
         // Loading the XML document in a XML Reader + check
         try
         {
-            doc = XDocument.Load("XMLFile1.xml");
+            doc = XDocument.Parse(xml);
             Console.WriteLine("Fichier XML chargé !");
         }
         catch (Exception ex)
@@ -25,7 +25,7 @@ public class NmapXmlParser
         if (host == null)
         {
             Console.WriteLine("Aucune balise <host> trouvée.");
-            return;
+            throw new Exception("Aucune balise");
         }
 
         // 3.1 recherche dans la structure xml les differents éléments qui nous intéressent
@@ -148,6 +148,10 @@ public class NmapXmlParser
 
         // Test sur les différentes écritures pour comprendre comment faire appels aux infos de mon XML
         //var hostHint = doc.Root.Element("hosthint");
+
+        ScanResult sc = new ScanResult();
+        sc.lstPorts = portsOuverts;
+        return sc;
 
     }
 }
