@@ -12,6 +12,8 @@ public class Port
     public string ServiceName { get; set; } = "";
     public string ServiceOSType { get; set; } = "";
     public string Ouvert { get; set; } = "";
+    
+    public Service Service { get; set; } = new Service();
     public void AfficherInfos()
     {
         Console.WriteLine($"Port {PortID}/{Protocole} | Service: {ServiceName} | OS: {ServiceOSType}");

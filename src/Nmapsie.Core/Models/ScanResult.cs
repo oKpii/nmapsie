@@ -2,14 +2,14 @@ namespace Nmapsie.Core.Models;
 
 public class ScanResult
 {
-    public List<Port> lstPorts;
+    public List<Host> lstHosts;
     
     
     public void Afficher()
     {
-        foreach (var port in lstPorts)
+        foreach (Host host in lstHosts)
         {
-            port.AfficherInfos();
+            host.AfficherInfos();
         }
     }
 }
