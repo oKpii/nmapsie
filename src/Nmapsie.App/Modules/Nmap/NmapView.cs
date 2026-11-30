@@ -19,12 +19,15 @@ public partial class NmapView : UserControl
     //    throw new System.NotImplementedException();
     //}
     
-    private CancellationTokenSource? _cts;
+    private CancellationTokenSource? _cts = new CancellationTokenSource();
     
     private async void run_Scan()
     {
         try
         {
+            run.Enabled = false;
+            stop.Enabled = true;
+            statusLabel.Text = "Scanning...";
             ScanService service = new ScanService();
             ScanResult sr;
             sr = await service.ScanAsync(target.Text, (ScanType)profile.SelectedValue,_cts.Token);
@@ -41,12 +44,11 @@ public partial class NmapView : UserControl
         finally
         {
             _cts.Dispose();
-            _cts = null;
+            _cts = new CancellationTokenSource();
+            statusLabel.Text = "Ready !";
+            stop.Enabled = false;
+            run.Enabled = true;
         }
-
-        statusLabel.Text = "Ready !";
-        stop.Enabled = false;
-        run.Enabled = true;
     }
     
     private void run_Click(object sender, EventArgs e)

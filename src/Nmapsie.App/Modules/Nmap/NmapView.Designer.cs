@@ -137,7 +137,7 @@ partial class NmapView
         lblProfile.Name = "lblProfile";
         lblProfile.Size = new System.Drawing.Size(44, 20);
         lblProfile.TabIndex = 2;
-        lblProfile.Text = "Profil";
+        lblProfile.Text = "Profile";
         // 
         // profile
         // 
@@ -156,7 +156,7 @@ partial class NmapView
         run.Name = "run";
         run.Size = new System.Drawing.Size(105, 30);
         run.TabIndex = 4;
-        run.Text = "Exécuter";
+        run.Text = "Run";
         run.Click += run_Click;
         // 
         // stop
@@ -167,7 +167,7 @@ partial class NmapView
         stop.Name = "stop";
         stop.Size = new System.Drawing.Size(75, 30);
         stop.TabIndex = 5;
-        stop.Text = "Arrêter";
+        stop.Text = "Stop";
         stop.Click += stop_Click;
         // 
         // lblOptions
@@ -196,7 +196,7 @@ partial class NmapView
         export.Name = "export";
         export.Size = new System.Drawing.Size(105, 30);
         export.TabIndex = 8;
-        export.Text = "Exporter CSV";
+        export.Text = "Export to CSV";
         // 
         // clear
         // 
@@ -205,7 +205,7 @@ partial class NmapView
         clear.Name = "clear";
         clear.Size = new System.Drawing.Size(75, 30);
         clear.TabIndex = 9;
-        clear.Text = "Effacer";
+        clear.Text = "Clear";
         clear.Click += clear_Click;
         // 
         // lblTarget
@@ -215,7 +215,7 @@ partial class NmapView
         lblTarget.Name = "lblTarget";
         lblTarget.Size = new System.Drawing.Size(59, 20);
         lblTarget.TabIndex = 0;
-        lblTarget.Text = "Cible(s)";
+        lblTarget.Text = "Target(s)";
         // 
         // tabs
         // 
@@ -235,7 +235,7 @@ partial class NmapView
         tabResults.Name = "tabResults";
         tabResults.Size = new System.Drawing.Size(892, 453);
         tabResults.TabIndex = 0;
-        tabResults.Text = "Résultats";
+        tabResults.Text = "Results";
         // 
         // results
         // 
@@ -322,7 +322,7 @@ partial class NmapView
         tabRaw.Name = "tabRaw";
         tabRaw.Size = new System.Drawing.Size(892, 453);
         tabRaw.TabIndex = 1;
-        tabRaw.Text = "Sortie brute";
+        tabRaw.Text = "Raw output";
         // 
         // raw
         // 
@@ -348,7 +348,7 @@ partial class NmapView
         // 
         statusLabel.Name = "statusLabel";
         statusLabel.Size = new System.Drawing.Size(35, 20);
-        statusLabel.Text = "Prêt";
+        statusLabel.Text = "Ready !";
         // 
         // NmapView
         // 
