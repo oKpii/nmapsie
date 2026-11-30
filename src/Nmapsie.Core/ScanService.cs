@@ -85,8 +85,7 @@ public class ScanService : IScanService
                 PortID        = id,
                 Protocole     = "tcp",
                 Ouvert        = "open",
-                ServiceName   = service,
-                ServiceOSType = "non précisé"
+                
             });
         }
         sr.lstHosts.Add(h);

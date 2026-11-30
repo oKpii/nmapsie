@@ -15,6 +15,6 @@ public class Port
     public Service Infoservice { get; set; } = new Service(); 
     public void AfficherInfos()
     {
-        Console.WriteLine($"Port {PortID}/{Protocole} | Service: {ServiceName} | OS: {ServiceOSType}");
+        Console.WriteLine($"Port {PortID}/{Protocole} | Service: {Infoservice.ServiceName} | OS: {Infoservice.ServiceOSType}");
     }
 }

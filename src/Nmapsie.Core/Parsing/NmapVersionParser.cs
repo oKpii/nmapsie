@@ -30,9 +30,9 @@ public class NmapVersionParser
                 Port portObj = new Port();
                 portObj.PortID = port.Attribute("portid")?.Value ?? "inconnu";
                 portObj.Protocole = port.Attribute("protocol")?.Value ?? "inconnu";
-                portObj.Service.ServiceName = port.Element("service")?.Attribute("name")?.Value ?? "inconnu";
-                portObj.Service.ServiceProduct = port.Element("service")?.Attribute("product")?.Value ?? "inconnu";
-                portObj.Service.ServiceVersion = port.Element("service")?.Attribute("version")?.Value ?? "inconnu";
+                portObj.Infoservice.ServiceName = port.Element("service")?.Attribute("name")?.Value ?? "inconnu";
+                portObj.Infoservice.ServiceProduct = port.Element("service")?.Attribute("product")?.Value ?? "inconnu";
+                portObj.Infoservice.ServiceVersion = port.Element("service")?.Attribute("version")?.Value ?? "inconnu";
                 hostObj.lstPorts.Add(portObj);
             }
             hosts.Add(hostObj);
