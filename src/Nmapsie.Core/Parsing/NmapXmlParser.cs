@@ -150,7 +150,9 @@ public class NmapXmlParser
         //var hostHint = doc.Root.Element("hosthint");
 
         ScanResult sc = new ScanResult();
-        sc.lstPorts = portsOuverts;
+        Host h = new Host();
+        h.lstPorts = portsOuverts;
+        sc.lstHosts.Add(h);
         return sc;
 
     }

@@ -4,5 +4,5 @@ namespace Nmapsie.Core;
 
 public interface IScanService
 {
-    Task<ScanResult> ScanAsync(string target, string type, CancellationToken ct = default);
+    Task<ScanResult> ScanAsync(string target, ScanType type, CancellationToken ct = default);
 }

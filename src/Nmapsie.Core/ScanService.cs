@@ -7,28 +7,52 @@ namespace Nmapsie.Core;
 
 public class ScanService : IScanService
 {
-    public async Task<ScanResult> ScanAsync(string target, string type, CancellationToken ct = default)
+    public async Task<ScanResult> ScanAsync(string target, ScanType type, CancellationToken ct = default)
     {
+        
+        
+        
+        if (type == ScanType.FastTest)
+            return CreateScanResult();
+
+        string[] options;
+        Func<string, ScanResult> parse;
         switch (type)
         {
-            case "fast":
-                string[] arguments = { "-F", "-T4", target, "-oX", "-" };
-                NmapRunner runner = new  NmapRunner();
-                NmapReturn result = await runner.RunAsync(arguments, ct);
-                string xml = result.Output;
-
-                ScanResult sr = NmapXmlParser.Parse(xml);
-                sr.Afficher();
-                return sr;
-            
-            case "fastTest":
-                ScanResult srTest = CreateScanResult();
-                srTest.Afficher();
-                return srTest;
-                
+            case ScanType.Fast:
+                options = ["-F"];
+                parse = NmapXmlParser.Parse;
+                break;
+            case ScanType.Standard:
+                options = [];
+                parse = NmapXmlParser.Parse;
+                break;
+            case ScanType.AllPorts:
+                options = ["-p", "-"];
+                parse = NmapXmlParser.Parse;
+                break;
+            case ScanType.FastVersion:
+                options = ["-F","-sV"];
+                parse = NmapVersionParser.Parse;
+                break;
+            case ScanType.StandardVersion:
+                options = ["-sV"];
+                parse = NmapVersionParser.Parse;
+                break;
+            case ScanType.AllPortsVersion:
+                options = ["-p", "-","-sV"];
+                parse = NmapVersionParser.Parse;
+                break;
             default:
-                throw new Exception($"Unknown ScanType: {type}");
+                throw new ArgumentOutOfRangeException(nameof(type), type, "Type de scan inconnu");
         }
+
+        string[] arguments = [.. options, "-T4", target, "-oX", "-"];
+
+        var runner = new NmapRunner();
+        NmapReturn result = await runner.RunAsync(arguments, ct);
+
+        return parse(result.Output);
         
     }
     public static ScanResult CreateScanResult()
@@ -51,10 +75,12 @@ public class ScanService : IScanService
         };
  
         var sr = new ScanResult();
-        sr.lstPorts = new List<Port>();
+        Host h = new Host();
+        
+        h.lstPorts = new List<Port>();
         foreach (var (id, service) in ports)
         {
-            sr.lstPorts.Add(new Port
+            h.lstPorts.Add(new Port
             {
                 PortID        = id,
                 Protocole     = "tcp",
@@ -63,6 +89,7 @@ public class ScanService : IScanService
                 ServiceOSType = "non précisé"
             });
         }
+        sr.lstHosts.Add(h);
         return sr;
     }
 }

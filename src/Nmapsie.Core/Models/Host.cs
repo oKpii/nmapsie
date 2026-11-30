@@ -7,6 +7,7 @@ public class Host
     public string StateReason { get; set; } = "";
     public string AdresseIP { get; set; } = "";
     public string AdresseMAC { get; set; } = "";
+    public List<Port> lstPorts { get; set; } = new List<Port>();
     public void AfficherInfos()
     {
         Console.WriteLine($"Hostname: {Hostname} | IP: {AdresseIP} | MAC: {AdresseMAC} | État: {StateBi} ({StateReason})");
