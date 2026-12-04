@@ -21,15 +21,24 @@ public class ScanService : IScanService
         {
             case ScanType.Fast:
                 options = ["-F"];
-                parse = NmapVersionParser.Parse;
+                if(target.Contains("/"))
+                    parse = NmapVersionParser.Parse;
+                else
+                    parse = NmapXmlParser.Parse;
                 break;
             case ScanType.Standard:
                 options = [];
-                parse = NmapXmlParser.Parse;
+                if(target.Contains("/"))
+                    parse = NmapVersionParser.Parse;
+                else
+                    parse = NmapXmlParser.Parse;
                 break;
             case ScanType.AllPorts:
                 options = ["-p", "-"];
-                parse = NmapXmlParser.Parse;
+                if(target.Contains("/"))
+                    parse = NmapVersionParser.Parse;
+                else
+                    parse = NmapXmlParser.Parse;
                 break;
             case ScanType.FastVersion:
                 options = ["-F","-sV"];
