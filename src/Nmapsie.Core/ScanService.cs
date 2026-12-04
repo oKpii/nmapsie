@@ -21,7 +21,7 @@ public class ScanService : IScanService
         {
             case ScanType.Fast:
                 options = ["-F"];
-                parse = NmapXmlParser.Parse;
+                parse = NmapVersionParser.Parse;
                 break;
             case ScanType.Standard:
                 options = [];

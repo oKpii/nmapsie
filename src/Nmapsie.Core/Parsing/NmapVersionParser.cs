@@ -16,7 +16,7 @@ public class NmapVersionParser
         {
             Host hostObj = new Host();
             
-            hostObj.Hostname = host.Element("hostname")?.Attribute("name")?.Value ?? "inconnu";
+            hostObj.Hostname = host.Element("hostnames")?.Element("hostname")?.Attribute("name")?.Value ?? "inconnu";
             hostObj.StateBi = host.Element("status")?.Attribute("state")?.Value ?? "inconnu";
             hostObj.StateReason = host.Element("status")?.Attribute("reason")?.Value ?? "inconnu";
             hostObj.AdresseIP =
