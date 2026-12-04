@@ -31,7 +31,7 @@ public partial class NmapView : UserControl
             ScanService service = new ScanService();
             ScanResult sr;
             sr = await service.ScanAsync(target.Text, (ScanType)profile.SelectedValue,_cts.Token);
-            AfficherResultats(sr);
+            results.DataSource = sr.lstHosts;
         }
         catch (OperationCanceledException)
         {
@@ -51,48 +51,6 @@ public partial class NmapView : UserControl
         }
     }
     
-    // Un groupe par hôte (en-tête repliable), une ligne par port en dessous
-    private void AfficherResultats(ScanResult sr)
-    {
-        results.BeginUpdate();
-        results.Items.Clear();
-        results.Groups.Clear();
-
-        foreach (Host h in sr.lstHosts)
-        {
-            var groupe = new ListViewGroup($"{h.AdresseIP}  ·  {h.Hostname}  ·  {h.StateBi}")
-            {
-                Subtitle = $"MAC : {h.AdresseMAC}  ·  raison : {h.StateReason}",
-                CollapsedState = ListViewGroupCollapsedState.Expanded
-            };
-            results.Groups.Add(groupe);
-
-            // Un groupe vide n'est pas affiché : sans cette ligne, l'hôte disparaîtrait
-            if (h.lstPorts.Count == 0)
-            {
-                results.Items.Add(new ListViewItem("(aucun port ouvert)", groupe));
-                continue;
-            }
-
-            foreach (Port p in h.lstPorts)
-            {
-                var item = new ListViewItem(new[]
-                {
-                    p.PortID,
-                    p.Protocole,
-                    p.Ouvert,
-                    p.Infoservice.ServiceName,
-                    p.Infoservice.ServiceProduct,
-                    p.Infoservice.ServiceVersion
-                }, groupe);
-                item.Tag = p; // garde l'objet Port (utile pour l'export CSV)
-                results.Items.Add(item);
-            }
-        }
-
-        results.EndUpdate();
-    }
-
     private void run_Click(object sender, EventArgs e)
     {
         
@@ -109,8 +67,7 @@ public partial class NmapView : UserControl
     private void clear_Click(object sender, EventArgs e)
     {
         raw.Text = "";
-        results.Items.Clear();
-        results.Groups.Clear();
+        results.DataSource = null;
         target.Text = "";
         options.Text = "";
     }

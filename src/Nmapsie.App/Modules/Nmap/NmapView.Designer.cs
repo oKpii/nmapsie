@@ -37,13 +37,15 @@ partial class NmapView
     private Button clear;
     private TabControl tabs;
     private TabPage tabResults;
-    private System.Windows.Forms.ListView results;
-    private ColumnHeader colPort;
-    private ColumnHeader colProtocol;
-    private ColumnHeader colPortState;
-    private ColumnHeader colService;
-    private ColumnHeader colProduct;
-    private ColumnHeader colVersion;
+    private System.Windows.Forms.DataGridView results;
+    private DataGridViewTextBoxColumn colAddress;
+    private DataGridViewTextBoxColumn colHostname;
+    private DataGridViewTextBoxColumn colStatus;
+    private DataGridViewTextBoxColumn colPort;
+    private DataGridViewTextBoxColumn colProtocol;
+    private DataGridViewTextBoxColumn colPortState;
+    private DataGridViewTextBoxColumn colService;
+    private DataGridViewTextBoxColumn colVersion;
     private TabPage tabRaw;
     private TextBox raw;
     private StatusStrip statusStrip;
@@ -71,13 +73,15 @@ partial class NmapView
         lblTarget = new System.Windows.Forms.Label();
         tabs = new System.Windows.Forms.TabControl();
         tabResults = new System.Windows.Forms.TabPage();
-        results = new System.Windows.Forms.ListView();
-        colPort = new System.Windows.Forms.ColumnHeader();
-        colProtocol = new System.Windows.Forms.ColumnHeader();
-        colPortState = new System.Windows.Forms.ColumnHeader();
-        colService = new System.Windows.Forms.ColumnHeader();
-        colProduct = new System.Windows.Forms.ColumnHeader();
-        colVersion = new System.Windows.Forms.ColumnHeader();
+        results = new System.Windows.Forms.DataGridView();
+        colAddress = new System.Windows.Forms.DataGridViewTextBoxColumn();
+        colHostname = new System.Windows.Forms.DataGridViewTextBoxColumn();
+        colStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
+        colPort = new System.Windows.Forms.DataGridViewTextBoxColumn();
+        colProtocol = new System.Windows.Forms.DataGridViewTextBoxColumn();
+        colPortState = new System.Windows.Forms.DataGridViewTextBoxColumn();
+        colService = new System.Windows.Forms.DataGridViewTextBoxColumn();
+        colVersion = new System.Windows.Forms.DataGridViewTextBoxColumn();
         tabRaw = new System.Windows.Forms.TabPage();
         raw = new System.Windows.Forms.TextBox();
         statusStrip = new System.Windows.Forms.StatusStrip();
@@ -85,6 +89,7 @@ partial class NmapView
         bar.SuspendLayout();
         tabs.SuspendLayout();
         tabResults.SuspendLayout();
+        ((System.ComponentModel.ISupportInitialize)results).BeginInit();
         tabRaw.SuspendLayout();
         statusStrip.SuspendLayout();
         SuspendLayout();
@@ -234,45 +239,81 @@ partial class NmapView
         // 
         // results
         // 
-        results.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { colPort, colProtocol, colPortState, colService, colProduct, colVersion });
+        results.AllowUserToAddRows = false;
+        results.AllowUserToDeleteRows = false;
+        results.ColumnHeadersHeight = 29;
+        //results.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { colAddress, colHostname, colStatus, colPort, colProtocol, colPortState, colService, colVersion });
         results.Dock = System.Windows.Forms.DockStyle.Fill;
-        results.FullRowSelect = true;
-        results.GridLines = true;
         results.Location = new System.Drawing.Point(0, 0);
         results.Name = "results";
+        results.ReadOnly = true;
+        results.RowHeadersWidth = 51;
         results.Size = new System.Drawing.Size(892, 453);
         results.TabIndex = 0;
-        results.View = System.Windows.Forms.View.Details;
-        //
+        // 
+        // colAddress
+        // 
+        /*colAddress.HeaderText = "Address";
+        colAddress.MinimumWidth = 6;
+        colAddress.Name = "colAddress";
+        colAddress.ReadOnly = true;
+        colAddress.Width = 125;
+        // 
+        // colHostname
+        // 
+        colHostname.HeaderText = "Hostname";
+        colHostname.MinimumWidth = 6;
+        colHostname.Name = "colHostname";
+        colHostname.ReadOnly = true;
+        colHostname.Width = 125;
+        // 
+        // colStatus
+        // 
+        colStatus.HeaderText = "Status";
+        colStatus.MinimumWidth = 6;
+        colStatus.Name = "colStatus";
+        colStatus.ReadOnly = true;
+        colStatus.Width = 125;
+        // 
         // colPort
-        //
-        colPort.Text = "Port";
-        colPort.Width = 80;
-        //
+        // 
+        colPort.HeaderText = "Port";
+        colPort.MinimumWidth = 6;
+        colPort.Name = "colPort";
+        colPort.ReadOnly = true;
+        colPort.Width = 125;
+        // 
         // colProtocol
-        //
-        colProtocol.Text = "Protocol";
-        colProtocol.Width = 80;
-        //
+        // 
+        colProtocol.HeaderText = "Protocol";
+        colProtocol.MinimumWidth = 6;
+        colProtocol.Name = "colProtocol";
+        colProtocol.ReadOnly = true;
+        colProtocol.Width = 125;
+        // 
         // colPortState
-        //
-        colPortState.Text = "State";
-        colPortState.Width = 90;
-        //
+        // 
+        colPortState.HeaderText = "State";
+        colPortState.MinimumWidth = 6;
+        colPortState.Name = "colPortState";
+        colPortState.ReadOnly = true;
+        colPortState.Width = 125;
+        // 
         // colService
-        //
-        colService.Text = "Service";
-        colService.Width = 140;
-        //
-        // colProduct
-        //
-        colProduct.Text = "Product";
-        colProduct.Width = 220;
-        //
+        // 
+        colService.HeaderText = "Service";
+        colService.MinimumWidth = 6;
+        colService.Name = "colService";
+        colService.ReadOnly = true;
+        colService.Width = 125;
+        // 
         // colVersion
-        //
-        colVersion.Text = "Version";
-        colVersion.Width = 150;
+        // 
+        colVersion.HeaderText = "Version";
+        colVersion.MinimumWidth = 6;
+        colVersion.Name = "colVersion";
+        colVersion.ReadOnly = true;
+        colVersion.Width = 125;*/
         // 
         // tabRaw
         // 
@@ -322,6 +363,7 @@ partial class NmapView
         bar.PerformLayout();
         tabs.ResumeLayout(false);
         tabResults.ResumeLayout(false);
+        ((System.ComponentModel.ISupportInitialize)results).EndInit();
         tabRaw.ResumeLayout(false);
         tabRaw.PerformLayout();
         statusStrip.ResumeLayout(false);
