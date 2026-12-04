@@ -53,15 +53,9 @@ public partial class NmapView : UserControl
     
     private void run_Click(object sender, EventArgs e)
     {
-        if (!IPAddress.TryParse(target.Text, out IPAddress? ipAddr) ||
-            ipAddr.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork)
-        {
-            MessageBox.Show("Invalid IPv4 Address.");
-        }
-        else
-        {
+        
             run_Scan();
-        }
+        
     }
 
     private void stop_Click(object sender, EventArgs e)
