@@ -11,125 +11,129 @@ namespace Nmapsie.App.Modules.Nmap;
 
 public partial class NmapView : UserControl
 {
-    private readonly BindingSource _bs = new();
     public NmapView()
     {
         InitializeComponent();
-        results.AutoGenerateColumns = true;
-        results.DataSource = _bs;
-
     }
-
-    //private void results_CellContentClick(object sender, DataGridViewCellEventArgs e)
-    //{
-    //    throw new System.NotImplementedException();
-    //}
     
     private CancellationTokenSource? _cts = new CancellationTokenSource();
     
-private static bool IsLeaf(Type t)
+    
+#region Code issue de Claude Sonnet 5.5 Medium
+// Claude m'a grandement aidé sur cette partie
+// Grossièrement il va boucler sur chaque élément, si il n'est pas une simple valeur,
+// le programme va récursivement parcourir ses éléments afin de l'applatir en une ligne héritant du parent
+
+// La valeur est-elle simple (et donc affichable directement dans une cellule) ?
+private static bool IsSimpleValue(object value)
 {
-    t = Nullable.GetUnderlyingType(t) ?? t;
-    return t.IsPrimitive || t.IsEnum
-        || t == typeof(string) || t == typeof(decimal)
-        || t == typeof(DateTime) || t == typeof(DateTimeOffset)
-        || t == typeof(TimeSpan) || t == typeof(Guid)
-        || t == typeof(System.Net.IPAddress);
+    return value is string
+        || value is System.Net.IPAddress
+        || value.GetType().IsValueType;   // int, bool, double, DateTime, enum...
 }
 
-// Walks value and writes one entry per leaf into result: "Path.To.Leaf" -> text
-private static List<Dictionary<string, string>> FlattenRows(
-    object value, string path, int depth, HashSet<object> seen)
+// Transforme n'importe quelle valeur en une collection de lignes.
+// Chaque ligne est un dictionnaire de la forme { nom_colonne : texte }
+private static List<Dictionary<string, string>> Flatten(object value, string path)
 {
-    // a single row holding one value
-    static List<Dictionary<string, string>> One(string p, string text)
-        => new() { new Dictionary<string, string> { [p] = text } };
+    var rows = new List<Dictionary<string, string>>();
 
-    if (value == null) return One(path, "");
-
-    var type = value.GetType();
-    if (IsLeaf(type)) return One(path, value.ToString());
-    if (depth > 6) return One(path, "...");
-    if (!type.IsValueType && !seen.Add(value)) return One(path, "(circular)");
-
-    try
+    // Cas 1 : valeur simple (ou null) -> une ligne, une cellule
+    if (value == null || IsSimpleValue(value))
     {
-        // lists: one row per element (rows of all elements are concatenated)
-        if (value is IEnumerable list && value is not IDictionary)
+        var row = new Dictionary<string, string>();
+        row[path] = value?.ToString() ?? "";
+        rows.Add(row);
+        return rows;
+    }
+
+    // Cas 2 : liste -> ajouter les lignes de chaque élément
+    if (value is IEnumerable list)
+    {
+        foreach (var item in list)
+            rows.AddRange(Flatten(item, path));
+
+        // Liste vide : garder une ligne vide, sinon le parent disparaît
+        if (rows.Count == 0)
         {
-            var all = new List<Dictionary<string, string>>();
-            foreach (var item in list)
-                all.AddRange(FlattenRows(item, path, depth + 1, seen));
-
-            // empty list: one row with no columns, so the parent still shows up
-            if (all.Count == 0) all.Add(new Dictionary<string, string>());
-            return all;
-        }
-
-        // objects and dictionaries: combine each member's rows with the rows so far
-        var rows = new List<Dictionary<string, string>> { new() };
-
-        void Add(string childPath, object childValue)
-        {
-            var childRows = FlattenRows(childValue, childPath, depth + 1, seen);
-            var combined = new List<Dictionary<string, string>>();
-
-            foreach (var a in rows)
-                foreach (var b in childRows)
-                {
-                    var merged = new Dictionary<string, string>(a);
-                    foreach (var kv in b) merged[kv.Key] = kv.Value;
-                    combined.Add(merged);
-                }
-            rows = combined;
-        }
-
-        if (value is IDictionary dict)
-        {
-            foreach (DictionaryEntry e in dict)
-                Add(e.Key?.ToString(), e.Value);
-        }
-        else
-        {
-            foreach (var p in type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                                  .Where(p => p.GetIndexParameters().Length == 0))
-            {
-                object v;
-                try { v = p.GetValue(value); }
-                catch { continue; }
-                Add(p.Name, v);
-            }
+            rows.Add(new Dictionary<string, string>());
         }
         return rows;
     }
-    finally
+
+    // Cas 3 : objet -> combiner les lignes de chaque propriété
+    rows.Add(new Dictionary<string, string>());
+
+    foreach (var prop in value.GetType().GetProperties())
     {
-        if (!type.IsValueType) seen.Remove(value);
+        string columnName = prop.Name;
+        var childRows = Flatten(prop.GetValue(value), columnName);
+        rows = Combine(rows, childRows);
     }
+    return rows;
 }
 
-private static DataTable ToTable(IEnumerable data)
+// Combine les données parentes avec les données enfants (une ligne par enfant)
+private static List<Dictionary<string, string>> Combine(
+    List<Dictionary<string, string>> a, List<Dictionary<string, string>> b)
 {
-    var rows = new List<Dictionary<string, string>>();
-    foreach (var obj in data)
-        rows.AddRange(FlattenRows(obj, "", 0,
-            new HashSet<object>(ReferenceEqualityComparer.Instance)));
+    var result = new List<Dictionary<string, string>>();
 
-    var columns = rows.SelectMany(r => r.Keys).Distinct().ToList();
+    foreach (var rowA in a)
+    {
+        foreach (var rowB in b)
+        {
+            var merged = new Dictionary<string, string>(rowA);   // copie du parent
+            foreach (var cell in rowB)
+            {
+                merged[cell.Key] = cell.Value;                   // + cellules de l'enfant
+            }
+            result.Add(merged);
+        }
+    }
+    return result;
+}
+
+// Construit la table que le DataGridView affichera
+private static DataTable ToDataTable(IEnumerable hosts)
+{
+    // Aplatir les hôtes
+    var allRows = new List<Dictionary<string, string>>();
+    foreach (var host in hosts)
+    {
+        allRows.AddRange(Flatten(host, ""));
+    }
 
     var table = new DataTable();
-    foreach (var c in columns)
-        table.Columns.Add(c == "" ? "Value" : c, typeof(string));
 
-    foreach (var r in rows)
+    // Construire les colonnes : seulement si au moins une cellule est renseignée
+    foreach (var row in allRows)
     {
-        var row = table.NewRow();
-        foreach (var c in columns)
-            row[c == "" ? "Value" : c] = r.TryGetValue(c, out var v) ? v : "";
-        table.Rows.Add(row);
+        foreach (var cell in row)
+        {
+            if (!string.IsNullOrEmpty(cell.Value) && !table.Columns.Contains(cell.Key))
+            {
+                table.Columns.Add(cell.Key);
+            }
+        }
+    }
+    
+    // Remplir les lignes : les cellules dont la colonne n'existe pas sont ignorées
+    foreach (var row in allRows)
+    {
+        var dataRow = table.NewRow();
+        foreach (var cell in row)
+        {
+            if (table.Columns.Contains(cell.Key))
+            {
+                dataRow[cell.Key] = cell.Value;
+            }
+        }
+        table.Rows.Add(dataRow);
     }
     return table;
 }
+#endregion
     
     private async void run_Scan()
     {
@@ -141,7 +145,7 @@ private static DataTable ToTable(IEnumerable data)
             ScanService service = new ScanService();
             ScanResult sr;
             sr = await service.ScanAsync(target.Text, (ScanType)profile.SelectedValue,_cts.Token);
-            results.DataSource = ToTable(sr.lstHosts);
+            results.DataSource = ToDataTable(sr.lstHosts);
         }
         catch (OperationCanceledException)
         {
