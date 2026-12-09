@@ -146,6 +146,7 @@ private static DataTable ToDataTable(IEnumerable hosts)
             ScanResult sr;
             sr = await service.ScanAsync(target.Text, (ScanType)profile.SelectedValue,_cts.Token);
             results.DataSource = ToDataTable(sr.lstHosts);
+            raw.Text = sr.xml;
         }
         catch (OperationCanceledException)
         {
@@ -179,8 +180,14 @@ private static DataTable ToDataTable(IEnumerable hosts)
     private void clear_Click(object sender, EventArgs e)
     {
         raw.Text = "";
-        results.DataContext = null;
+        results.DataSource = null;
         target.Text = "";
         options.Text = "";
+        raw.Text = "";
+    }
+
+    private void export_Click(object sender, EventArgs e)
+    {
+        // pas encore implémenté...
     }
 }
